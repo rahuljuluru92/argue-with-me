@@ -224,7 +224,7 @@ export default function Home() {
                   )}
                 </Button>
                 <span className="text-xs text-zinc-500">
-                  ~10s · powered by Claude
+                 
                 </span>
               </div>
             </motion.section>
