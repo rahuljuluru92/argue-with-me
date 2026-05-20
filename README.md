@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Argue With Me
 
-## Getting Started
+> Train against the **strongest** version of the other side, not the weakest.
 
-First, run the development server:
+A debate-prep tool that steelmans the opposition to a claim you hold, lets you write a rebuttal, then scores how well you actually engaged.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Built for **AlgoFest 2026** — Open Innovation track.
+
+---
+
+## The problem
+
+Most people lose arguments because they're rebutting a strawman. Their opponent's actual position is usually stronger than the cartoon version they're arguing against. The result: bad debates, polarized takes, no minds changed — including their own.
+
+## The insight
+
+**Steelmanning** — the practice of constructing the strongest possible version of an opposing argument before responding to it — is the cure. But people don't do it because (a) it's hard, (b) they're motivated to avoid it, and (c) no tool helps them.
+
+So we built one.
+
+## How it works
+
+```
+Claim ──▶ Claude steelmans 3 distinct counterarguments ──▶ User picks one
+                                                              │
+                                                              ▼
+                                              User writes rebuttal
+                                                              │
+                                                              ▼
+                          Claude scores rebuttal on rubric ◀──┘
+                          (addresses-counter · structure · evidence
+                           + fallacies + strengths + improvements)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### The scoring rubric (the "algorithmic" angle)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Every rebuttal is scored on three dimensions, 0–10:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Dimension | What it measures |
+|---|---|
+| **Addresses the counter** | Did you engage with the actual argument, or dodge into something easier? (Most important) |
+| **Logical structure** | Coherent, organized, free of contradictions |
+| **Evidence quality** | Specific facts, data, examples — not vague appeals |
 
-## Learn More
+Plus: logical fallacies detected, specific strengths identified, actionable suggestions for improvement.
 
-To learn more about Next.js, take a look at the following resources:
+## Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Next.js 16** (App Router) + TypeScript + React 19
+- **Tailwind CSS v4** + custom shadcn/ui primitives
+- **Framer Motion** for the staged reveal animations
+- **Google Gemini 2.5 Flash** via `@google/generative-ai`
+  - Native structured JSON output (`responseMimeType` + `responseSchema`)
+  - Different temperatures for generation (0.8) vs. judging (0.3)
+- Deployed on **Vercel**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Run locally
 
-## Deploy on Vercel
+```bash
+cp .env.example .env.local
+# add your GEMINI_API_KEY
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000).
+
+Get a free Gemini API key in 60 seconds at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey) — no credit card required, generous free tier.
+
+## Project layout
+
+```
+app/
+  page.tsx                       # main state machine (claim → counters → rebuttal → score)
+  layout.tsx                     # Inter + Fraunces fonts, metadata
+  globals.css                    # Tailwind v4 theme
+  api/
+    counterarguments/route.ts    # POST: claim → 3 steelmanned counters
+    score/route.ts               # POST: rebuttal → rubric score + feedback
+lib/
+  ai.ts                          # Gemini client + system prompts + structured schemas + types
+  utils.ts                       # cn() helper
+components/
+  CounterargumentCard.tsx        # one of three counter cards
+  ScoreBreakdown.tsx             # animated rubric reveal
+  ui/                            # button, card, textarea
+```
+
+## What we deliberately didn't build (and why)
+
+- **Auth / accounts** — pure friction for a 2-day build; the demo doesn't need persisted users
+- **Database** — single-session app; the only "state" worth keeping is the current debate
+- **Practice modes** (Hitchens / academic / casual) — would have been a 30-min addition but cut to focus on polish over surface area
+- **Dark mode toggle** — one well-designed theme > two half-designed themes
+- **Debate history** — same reasoning; the score IS the takeaway
+
+## Credits
+
+Built solo in 2 days with Claude Code. Designed, engineered, and pitched by a single hacker.
