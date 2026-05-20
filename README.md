@@ -95,6 +95,3 @@ components/
 - **Dark mode toggle** — one well-designed theme > two half-designed themes
 - **Debate history** — same reasoning; the score IS the takeaway
 
-## Credits
-
-Built solo in 2 days with Claude Code. Designed, engineered, and pitched by a single hacker.
